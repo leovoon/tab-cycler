@@ -1,15 +1,15 @@
-# Auto-Close Tabs
+# Auto Close Tabs
 
 A minimal Chrome / Helium (Manifest V3) extension that **quietly closes tabs
 you're not using** after a timeout — then lets you undo it with one click.
 Built for Zen, not notifications.
 
-![Auto-Close Tabs popup](screenshot.jpg)
+![Auto Close Tabs popup](screenshot.jpg)
 
 ## Features
 
 - **Auto-close inactive tabs** — any tab idle longer than the timeout is closed
-  (pinned, active, and whitelisted tabs are always kept).
+  (pinned, active, whitelisted, and currently-playing-media tabs are always kept).
 - **One-click Undo** — the `↩️` button restores the last batch of closed tabs to
   their original windows and positions. Greyed out when there's nothing to undo.
 - **On/off toggle** — flip the whole thing off from the toolbar popup.

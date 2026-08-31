@@ -1,7 +1,8 @@
-// Auto-Close Tabs background service worker.
+// Auto Close Tabs background service worker.
 // Watches tab activity and periodically closes tabs that have been inactive
 // for longer than the configured timeout — unless the feature is disabled,
-// the tab is pinned, it's the active tab, or it is whitelisted.
+// the tab is pinned, it's the active tab, it is whitelisted, or it is
+// currently playing media (audible, or reported playing by content.js).
 
 const DEFAULTS = {
   enabled: true,
@@ -43,8 +44,11 @@ function onTabActivated({ tabId }) {
 }
 
 function onTabUpdated(tabId, changeInfo, tab) {
-  // A URL change or a load to complete counts as activity.
-  if (changeInfo.url || changeInfo.status === "complete") markActive(tabId);
+  // A URL change, a load completing, or audio starting/stopping all count
+  // as activity. Audible matters: a background tab playing sound is in use.
+  if (changeInfo.url || changeInfo.status === "complete" || "audible" in changeInfo) {
+    markActive(tabId);
+  }
 }
 
 function onTabCreated(tab) {
@@ -74,6 +78,10 @@ async function sweepInactiveTabs() {
     if (tab.active || tab.id === activeTabId) {
       markActive(tab.id);                     // active tab is always "in use"
       continue;
+    }
+    if (tab.audible) {
+      markActive(tab.id);                     // producing sound == in use
+      continue;                               // (e.g. background YouTube)
     }
 
     const last = lastActive.get(tab.id);
@@ -157,9 +165,15 @@ async function restoreUndoBatch(senderWindowId) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg && msg.type === "restoreUndoBatch") {
+  if (!msg) return;
+  if (msg.type === "restoreUndoBatch") {
     restoreUndoBatch(sender.tab && sender.tab.windowId).then(sendResponse);
     return true; // keep the channel open for the async response
+  }
+  // content.js reports a <video> that is genuinely playing (covers muted
+  // playback, which `audible` can't see).
+  if (msg.type === "mediaPlaying" && sender.tab && sender.tab.id != null) {
+    markActive(sender.tab.id);
   }
 });
 

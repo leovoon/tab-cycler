@@ -1,21 +1,28 @@
 {
   "manifest_version": 3,
-  "name": "Auto-Close Tabs",
-  "version": "1.0.2",
-  "description": "Automatically close tabs that have been inactive for a set time. Toggle on/off and whitelist tabs you want to keep.",
+  "name": "Auto Close Tabs",
+  "version": "1.0.4",
+  "description": "Automatically close tabs that have been inactive for a set time. Toggle on/off and whitelist tabs you want to keep. Playing media tabs are never closed.",
   "permissions": ["tabs", "storage", "alarms"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Auto-Close Tabs",
+    "default_title": "Auto Close Tabs",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     }
   },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
