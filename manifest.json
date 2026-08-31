@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Auto Close Tabs",
   "version": "1.0.4",
-  "description": "Automatically close tabs that have been inactive for a set time. Toggle on/off and whitelist tabs you want to keep. Playing media tabs are never closed.",
+  "description": "Automatically close tabs inactive for a set time. Toggle on/off and whitelist tabs. Playing media tabs are never closed.",
   "permissions": ["tabs", "storage", "alarms"],
   "background": {
     "service_worker": "background.js"
