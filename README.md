@@ -4,7 +4,9 @@ A Chrome / Helium (Manifest V3) extension that **quietly closes tabs you're
 not using** after a timeout — then lets you undo it. Built for Zen, not
 notifications.
 
-![Auto Close Tabs popup](screenshot.jpg)
+| Overview | Whitelist | History |
+| --- | --- | --- |
+| ![Overview](ui-screenshots/01-overview.png) | ![Whitelist](ui-screenshots/02-whitelist.png) | ![History](ui-screenshots/03-history.png) |
 
 ## Features
 
@@ -25,19 +27,6 @@ notifications.
 - **On/off toggle, badge, and a 4-tab popup** (Overview, Whitelist, History,
   Settings) with light/dark themes and live "closing soon" radar.
 
-## Screenshots
-
-**Overview** — status, timeout presets, pause, current-tab protection, and the live "closing soon" radar.
-![Overview](ui-screenshots/01-overview.png)
-
-**Whitelist** — protect domains, exact URLs, or individual tabs.
-![Whitelist](ui-screenshots/02-whitelist.png)
-
-**History** — multi-batch undo with per-tab restore.
-![History](ui-screenshots/03-history.png)
-
-**Settings** — smart protections, thresholds, backup & shortcuts.
-![Settings](ui-screenshots/04-settings.png)
 
 ## Install
 
