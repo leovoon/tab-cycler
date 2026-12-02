@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Close Tabs</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="" />
+      <h1>Auto-Close Tabs</h1>
+      <span id="status-dot" class="status-dot" title="Status"></span>
+    </div>
+    <button id="undo-btn" class="btn ghost sm" disabled>↩ Undo</button>
+    <label class="switch" title="Enable / disable auto-close">
+      <input type="checkbox" id="master-switch" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" id="tab-whitelist" aria-selected="false">
+      Whitelist <span id="wl-badge" class="badge" hidden>0</span>
+    </button>
+    <button class="tab" role="tab" id="tab-history" aria-selected="false">
+      History <span id="hist-badge" class="badge" hidden>0</span>
+    </button>
+    <button class="tab" role="tab" id="tab-settings" aria-selected="false">Settings</button>
+  </nav>
+
+  <main class="views">
+    <!-- Overview -->
+    <section class="view active" id="view-overview">
+      <div class="card">
+        <div class="row">
+          <label for="timeout">Close inactive tabs after</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="number" id="timeout" min="1" step="1" />
+            <span class="muted">min</span>
+          </div>
+        </div>
+        <div class="chips" id="timeout-chips">
+          <button class="chip" data-min="5">5m</button>
+          <button class="chip" data-min="15">15m</button>
+          <button class="chip" data-min="30">30m</button>
+          <button class="chip" data-min="60">1h</button>
+          <button class="chip" data-min="240">4h</button>
+        </div>
+      </div>
+
+      <div id="pause-zone"></div>
+
+      <div class="card">
+        <h2>Current tab</h2>
+        <div id="current-tab" class="current-tab"></div>
+      </div>
+
+      <div class="card">
+        <div class="radar-head">
+          <h2 style="margin:0;">Closing soon</h2>
+          <div class="radar-summary" id="radar-summary"></div>
+          <button class="btn ghost sm" id="sweep-now">Sweep now</button>
+        </div>
+        <div id="radar-list"></div>
+      </div>
+    </section>
+
+    <!-- Whitelist -->
+    <section class="view" id="view-whitelist">
+      <div class="card">
+        <div class="row">
+          <input type="text" id="wl-input" placeholder="e.g. github.com or https://…" />
+          <select id="wl-type">
+            <option value="domain">Domain</option>
+            <option value="url">Exact URL</option>
+          </select>
+          <button class="btn" id="wl-add">Add</button>
+        </div>
+        <div id="wl-search-wrap" hidden>
+          <input type="text" id="wl-search" placeholder="Filter rules…" />
+        </div>
+        <div id="wl-list"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="view" id="view-history">
+      <div class="card">
+        <div class="list-head">
+          <input type="text" id="history-search" placeholder="Filter closed tabs…" />
+          <button class="btn danger sm" id="clear-history">Clear all</button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <h2>Smart protections</h2>
+        <div class="toggle-row">
+          <div class="txt">
+            Protect tabs playing audio
+            <div class="desc">Keep music, video, and meeting tabs open.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="set-audible" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="txt">
+            Protect tabs in Tab Groups
+            <div class="desc">Never auto-close tabs organized in a group.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="set-grouped" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="txt">
+            Protect browser internal pages
+            <div class="desc">Keep chrome://, settings, and extension pages.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="set-internal" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="txt">
+            Show toolbar badge
+            <div class="desc">Display pause state or recently closed count.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="set-badge" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Thresholds</h2>
+        <div class="threshold-row">
+          <label for="set-min-tabs">Minimum tabs per window</label>
+          <input type="number" id="set-min-tabs" min="1" step="1" />
+        </div>
+        <div class="threshold-row">
+          <label for="set-grace">Restore grace period (min)</label>
+          <input type="number" id="set-grace" min="0" step="1" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup &amp; shortcuts</h2>
+        <div class="backup-row">
+          <button class="btn ghost sm" id="export-json">Export JSON</button>
+          <button class="btn ghost sm" id="import-json">Import JSON</button>
+        </div>
+        <div class="shortcut-hint">
+          Keyboard shortcuts:<br />
+          <strong>Alt+Shift+Z</strong> — Undo last close<br />
+          <strong>Alt+Shift+W</strong> — Whitelist current tab<br />
+          Manage them at <code>chrome://extensions/shortcuts</code>.
+        </div>
+      </div>
+
+      <div class="stats-footer" id="stats-footer"></div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
